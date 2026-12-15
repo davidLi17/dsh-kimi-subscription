@@ -1,5 +1,7 @@
 # Kimi 订阅使用指南
 
+DSH 0.3.0-rc.2 自用版 `dsh-kimi-subscription@26.12.15-lhg` 从 `github:davidLi17/dsh-kimi-subscription` 安装。本地打包生成 `dsh-kimi-subscription-26.12.15-lhg.tgz`。下文 npm 安装说明对应上游版本。
+
 [返回项目首页](../README.md) · **简体中文** · [English](guide.en.md)
 
 本指南补充安装、权限、搜索与排障细节。快速上手请先看 [README](../README.md#安装)。

@@ -1,5 +1,7 @@
 # Kimi subscription user guide
 
+For DSH 0.3.0-rc.2, install the personal build `dsh-kimi-subscription@26.12.15-lhg` from `github:davidLi17/dsh-kimi-subscription`. Local packing produces `dsh-kimi-subscription-26.12.15-lhg.tgz`. The npm instructions below cover the upstream release.
+
 [Project home](../README.en.md) · [简体中文](guide.zh-CN.md) · **English**
 
 This guide expands installation, access, search, and troubleshooting details. Start with the [README](../README.en.md#install) for the quick setup.
