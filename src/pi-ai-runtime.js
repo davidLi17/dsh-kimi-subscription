@@ -130,8 +130,8 @@ const withKimiCodeMetadata = model => {
   return patch === undefined ? model : Object.freeze({ ...model, ...patch })
 }
 
-// Kimi Code added K3.1 Pro and K3.1 Pro Highspeed, which no pi-ai release
-// lists yet. Both are K3-series models on the same endpoint as `k3`, so each
+// Earlier pi-ai catalogs lack K3.1 Pro and K3.1 Pro Highspeed. Both are
+// K3-series models on the same endpoint as `k3`, so a missing entry
 // starts from the installed catalog's `k3` entry, which carries the protocol
 // pi-ai speaks to Kimi Code. Kimi's model page gives the rest: up to 1M
 // context and low/high/max thinking (default high), which cannot be turned off;
@@ -150,18 +150,17 @@ const K31_PRO_MODEL_PATCH = Object.freeze({
 })
 
 /**
- * Add the K3.1 Pro models the installed catalog does not list yet.
+ * Keep the Pro shortcuts first even when pi-ai 1.12 lists them after K3.
  * @param catalog - pi-ai's Kimi Code models, in catalog order.
- * @returns the catalog with each missing K3.1 model ahead of `k3`, the order
- *   of Kimi's model page; unchanged when there is no `k3` to start from.
+ * @returns the ordered catalog with native entries intact and missing Pro
+ *   entries filled in, or the original catalog if it has no K3.
  */
 export function withK31ProModels(catalog) {
-  const k3 = catalog.findIndex(model => model.id === 'k3')
-  if (k3 === -1) return catalog
-  const missing = K31_PRO_MODELS
-    .filter(entry => !catalog.some(model => model.id === entry.id))
-    .map(entry => ({ ...catalog[k3], ...K31_PRO_MODEL_PATCH, ...entry }))
-  return [...catalog.slice(0, k3), ...missing, ...catalog.slice(k3)]
+  const k3 = catalog.find(model => model.id === 'k3')
+  if (!k3) return catalog
+  const pro = K31_PRO_MODELS.map(entry => catalog.find(model => model.id === entry.id)
+    ?? { ...k3, ...K31_PRO_MODEL_PATCH, ...entry })
+  return [...pro, ...catalog.filter(model => !pro.includes(model))]
 }
 
 /**

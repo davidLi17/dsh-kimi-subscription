@@ -1,6 +1,6 @@
 # Kimi 订阅使用指南
 
-DSH 0.3.0-rc.2 自用版 `dsh-kimi-subscription@26.12.15-lhg` 从 `github:davidLi17/dsh-kimi-subscription` 安装。本地打包生成 `dsh-kimi-subscription-26.12.15-lhg.tgz`。下文 npm 安装说明对应上游版本。
+DSH 0.4.1-alpha.1 自用版 `dsh-kimi-subscription@26.12.30-lhg` 从 `github:davidLi17/dsh-kimi-subscription` 安装。本地打包生成 `dsh-kimi-subscription-26.12.30-lhg.tgz`。下文 npm 安装说明对应上游版本。
 
 [返回项目首页](../README.md) · **简体中文** · [English](guide.en.md)
 
@@ -8,7 +8,7 @@ DSH 0.3.0-rc.2 自用版 `dsh-kimi-subscription@26.12.15-lhg` 从 `github:davidL
 
 ## 安装与兼容性
 
-本仓库的 DSH peer 声明为 `>=0.1.1-rc.2 <0.3.0-0`；已记录的验证版本、依赖版本与验证范围见 [compatibility.json](../compatibility.json) 和 [package.json](../package.json)。兼容范围不代表其中每个版本都经过完整 GUI、登录和真实模型调用验证。
+本仓库的 DSH peer 声明为 `>=0.1.1-rc.2 <0.3.0-0 || 0.3.0-rc.2 || 0.4.1-alpha.1`；已记录的验证版本、依赖版本与验证范围见 [compatibility.json](../compatibility.json) 和 [package.json](../package.json)。兼容范围不代表其中每个版本都经过完整 GUI、登录和真实模型调用验证。
 
 **桌面应用（唯一支持的方式）：** 打开桌面应用的**插件**页，点击**添加插件**，在**包名或地址**中填入 `dsh-kimi-subscription`，在**安装源**中选择**官方源**，然后点击**安装**。同一个输入框也接受 GitHub 仓库地址和本机插件目录的绝对路径。
 
@@ -49,7 +49,7 @@ API Key 和 OAuth 凭据由 DSH Host 的凭据服务管理。OAuth 支持自动�
 
 这些是插件的模型元数据，不是服务端容量或账号权限的保证，实现见 [pi-ai-runtime.js](../src/pi-ai-runtime.js)。
 
-Kimi Code 新上线的 **Kimi K3.1 Pro**（`k3.1-pro`）和 **Kimi K3.1 Pro Highspeed**（`k3.1-pro-highspeed`）还不在 pi-ai 目录里，插件按 [Kimi Code 模型文档](https://www.kimi.com/code/docs/kimi-code/models.html) 补上，排在 `k3` 前面。上下文声明为 `1048576`，思考档位为 `low` / `high` / `max`；不选档位时由 Kimi 使用默认的 `high`。这两个模型只支持思考模式，关闭思考的请求会被 Kimi 拒绝，所以档位里没有「关闭」。协议、端点和输出上限沿用目录里的 `k3`。Kimi 建议从其他模型改用 K3.1 Pro 时新开会话。
+**Kimi K3.1 Pro**（`k3.1-pro`）和 **Kimi K3.1 Pro Highspeed**（`k3.1-pro-highspeed`）排在 `k3` 前面。pi-ai 1.12.0 已收录这两款模型和 K3.2 Flash。旧目录缺少 Pro 系列时，插件按 [Kimi Code 模型文档](https://www.kimi.com/code/docs/kimi-code/models.html) 补齐。上下文声明为 `1048576`，思考档位为 `low` / `high` / `max`；不选档位时由 Kimi 使用默认的 `high`。这两个模型只支持思考模式，关闭思考的请求会被 Kimi 拒绝，所以档位里没有「关闭」。协议、端点和输出上限沿用目录里的 `k3`。Kimi 建议从其他模型改用 K3.1 Pro 时新开会话。
 
 Kimi 开放平台的 [定价页](https://platform.kimi.com/docs/pricing/chat) 用的是另一套模型 ID（如 `kimi-k3.1-pro`、`kimi-k2.7-code-highspeed`），价格按 token 计，只适用于按量计费的 Open Platform。Kimi Code 按套餐额度计量，Kimi Code 模型文档表格以外的 ID 会被兜底到 K2.8 Preview 无思考版，所以插件只使用 Kimi Code 模型文档里的 ID。
 

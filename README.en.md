@@ -35,6 +35,8 @@ Use Kimi models, web search, and usage information inside DeepSeek Harness witho
 
 ## Install
 
+Personal build `26.12.30-lhg` adds DSH `0.4.1-alpha.1` and retains the previous compatibility range. The registry steps below cover upstream releases. See the [guide](docs/guide.en.md) for the personal build.
+
 You need **DeepSeek Harness** and an active **Kimi Code subscription**. For DSH setup, see the [official instructions](https://github.com/deepseek-ai/deepseek-harness#run). See the guide for [compatibility declarations and validation records](docs/guide.en.md#installation-and-compatibility).
 
 ### 1. Install the plugin

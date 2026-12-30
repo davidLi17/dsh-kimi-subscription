@@ -144,8 +144,9 @@ export function createKimiAutoSearchProvider(options) {
     id: KIMI_AUTO_SEARCH_PROVIDER_ID,
     available: () => true,
     async search(request, signal) {
-      if (options.resolveModelProvider?.() === PROVIDER) return options.kimi.search(request, signal)
-      const modelProvider = options.resolveModelProvider?.()
+      // DSH 0.4.1 passes the calling model route even outside an agent scope.
+      const modelProvider = request.llmProvider ?? options.resolveModelProvider?.()
+      if (modelProvider === PROVIDER) return options.kimi.search(request, signal)
       const codex = options.resolveCodexProvider?.()
       if (modelProvider === CODEX_PROVIDER && codex !== undefined && codex.available() === true) {
         return codex.search(request, signal)
@@ -201,7 +202,10 @@ export function createKimiSearchProviderSwitcher(loader, { isForeignManaged, log
     }
     const currentConfig = fiber.config ?? entry.options?.config ?? {}
     if (currentConfig.searchProvider === provider) return
-    await fiber.update({ ...currentConfig, searchProvider: provider }, true)
+    const next = { ...currentConfig }
+    if (provider === undefined) delete next.searchProvider
+    else next.searchProvider = provider
+    await fiber.update(next, true)
   }
   return Object.freeze({
     async select(selection) {
@@ -219,14 +223,14 @@ export function createKimiSearchProviderSwitcher(loader, { isForeignManaged, log
       const ours = currentConfig.searchProvider === KIMI_SEARCH_PROVIDER_ID
         || currentConfig.searchProvider === KIMI_AUTO_SEARCH_PROVIDER_ID
       if (selection === 'kimi' || selection === 'auto') {
-        if (!ours && currentConfig.searchProvider !== undefined) captured = currentConfig.searchProvider
+        // An unset provider lets DSH select by model route. Preserve that too.
+        if (!ours) captured = { provider: currentConfig.searchProvider }
         await update(selection === 'kimi' ? KIMI_SEARCH_PROVIDER_ID : KIMI_AUTO_SEARCH_PROVIDER_ID)
         return
       }
       if (ours && captured !== undefined) {
-        const restore = captured
+        await update(captured.provider)
         captured = undefined
-        await update(restore)
       }
     },
   })

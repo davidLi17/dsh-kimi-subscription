@@ -37,6 +37,8 @@
 
 ## 安装
 
+自用版 `26.12.30-lhg` 增加对 DSH `0.4.1-alpha.1` 的支持，保留旧版兼容范围。下方官方源安装步骤适用于上游版本。自用版来源见[使用指南](docs/guide.zh-CN.md)。
+
 先准备好 **DeepSeek Harness** 和可用的 **Kimi Code 订阅**。尚未安装 DSH，可查看 [DSH 官方说明](https://github.com/deepseek-ai/deepseek-harness#run)。兼容范围与验证记录见 [使用指南](docs/guide.zh-CN.md#安装与兼容性)。
 
 ### 1. 安装插件

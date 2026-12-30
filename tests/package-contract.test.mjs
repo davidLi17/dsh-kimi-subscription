@@ -41,14 +41,7 @@ test('bundle contributes one host row and one DSH client module', async () => {
   assert.ok(manifest.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-conversation'))
   assert.ok(manifest.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-model-selection'))
   assert.equal(manifest.dsh.client.inject.includes('@deepseek-ai/dsh-client-runtime'), false)
-  // The desktop installer and profile startup both reject a plugin unless every
-  // @deepseek-ai/dsh-* peer satisfies the running runtime, prereleases included.
-  // A literal enumeration that names only already-released versions silently
-  // drops the plugin on the next host bump, which is why these ranges must span
-  // whole minor lines rather than list the versions seen so far. The 0.1-only
-  // upper bound did exactly that when the desktop app moved to 0.2.0-rc.1: the
-  // gate disabled the entire bundle. Keep the declared range, the recorded
-  // acceptance range, and the versions proven to mount in step.
+  // Preserve the legacy range and opt in only the verified newer builds.
   assert.deepEqual(incompatiblePeers(manifest, '0.1.7-rc.2'), [])
   assert.deepEqual(incompatiblePeers(manifest, '0.1.5-alpha.2'), [])
   assert.deepEqual(incompatiblePeers(manifest, '0.1.1-rc.2'), [])
@@ -58,9 +51,23 @@ test('bundle contributes one host row and one DSH client module', async () => {
   assert.deepEqual(incompatiblePeers(manifest, '0.2.1-rc.5'), [])
   assert.deepEqual(incompatiblePeers(manifest, '0.2.2-rc.1'), [])
   assert.deepEqual(incompatiblePeers(manifest, '0.2.3-alpha.2'), [])
-  // The next line is still refused, so the range is a claim about the 0.2 line
-  // rather than an unbounded "any future host" promise.
+  assert.deepEqual(incompatiblePeers(manifest, '0.3.0-rc.2'), [])
+  assert.deepEqual(incompatiblePeers(manifest, '0.4.1-alpha.1'), [])
   assert.notDeepEqual(incompatiblePeers(manifest, '0.3.0-rc.1'), [])
+  assert.notDeepEqual(incompatiblePeers(manifest, '0.4.0-rc.2'), [])
+  assert.notDeepEqual(incompatiblePeers(manifest, '0.4.1-alpha.2'), [])
+  assert.notDeepEqual(incompatiblePeers(manifest, '0.4.1'), [])
+  if (process.env.DSH_KIMI_TEST_HOST === 'dsh-0.4.1') {
+    const { evaluatePluginCompatibility, getDshRuntimeVersion } = await import('@deepseek-ai/dsh-app-boot')
+    assert.equal(getDshRuntimeVersion(), '0.4.1-alpha.1')
+    assert.equal(evaluatePluginCompatibility(manifest), undefined)
+    assert.equal(evaluatePluginCompatibility(manifest, {}, '0.4.1-alpha.2').exempted, false)
+    const host = JSON.parse(await text('tests/hosts/dsh-0.4.1/package.json'))
+    for (const name of ['@deepseek-ai/cordis', '@deepseek-ai/schemastery', '@earendil-works/pi-ai']) {
+      assert.ok(semver.satisfies(host.devDependencies[name], manifest.peerDependencies[name]), name)
+    }
+    assert.ok(semver.satisfies('19.3.1', manifest.peerDependencies.react))
+  }
   const compatibility = JSON.parse(await text('compatibility.json'))
   // One range governs every host peer, and the recorded acceptance range must
   // name it, so the metadata cannot drift away from what the gate reads.

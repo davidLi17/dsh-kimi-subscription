@@ -1,5 +1,11 @@
 # Changelog
 
+## 26.12.30-lhg — 2026-12-30
+
+- Add DSH 0.4.1-alpha.1 with Cordis 4.3.1-alpha.1, schemastery 3.21.1-alpha.1, pi-ai 1.12.0 and React 19.3.1. Keep the previous runtime range.
+- Keep both K3.1 Pro models first without duplicating the native entries or hiding K3.2 Flash. Use the search request's model route when available and restore the host's automatic choice when no search provider was set.
+- Exercise the new host's compatibility check, account route, model adapter and retry executor offline alongside the three older test baselines.
+
 ## 26.12.15-lhg — 2026-12-15
 
 - Accept DSH 0.3.0-rc.2 and its Cordis 4.2.0 and pi-ai 1.9.0 in the personal build based on 1.5.2.

@@ -180,6 +180,20 @@ test('auto provider skips an absent codex plugin and refuses self-recursion', as
   })
 })
 
+test('DSH search uses the explicit model route even outside an agent scope', async () => {
+  const log = []
+  const auto = createKimiAutoSearchProvider({
+    kimi: fakeProvider(KIMI_SEARCH_PROVIDER_ID, log),
+    resolveModelProvider: () => assert.fail('an explicit route must not use the initiator'),
+    resolveCodexProvider: () => fakeProvider('codex-subscription-auto', log),
+    resolveDshProvider: () => fakeProvider('deepseek-official', log),
+  })
+  for (const llmProvider of ['kimi-subscription', 'openai-codex', 'deepseek-account']) {
+    await auto.search({ query: 'offline', llmProvider })
+  }
+  assert.deepEqual(log.map(([id]) => id), [KIMI_SEARCH_PROVIDER_ID, 'codex-subscription-auto', 'deepseek-official'])
+})
+
 function fakeLoader(searchProvider) {
   const config = searchProvider === undefined ? {} : { searchProvider }
   const entry = {
@@ -220,6 +234,17 @@ test('switcher stays passive when the slot is not ours and none was captured', a
   await switcher.select('default')
   assert.equal(entry.fiber.config.searchProvider, 'codex-subscription-auto')
   assert.equal(entry.fiber.updates.length, 0)
+})
+
+test('returning to default restores an unset route without changing fetch', async () => {
+  const { entry, loader } = fakeLoader()
+  entry.fiber.config.fetchProvider = 'http'
+  const switcher = createKimiSearchProviderSwitcher(loader)
+  await switcher.select('auto')
+  await switcher.select('kimi')
+  assert.equal(entry.fiber.config.searchProvider, KIMI_SEARCH_PROVIDER_ID)
+  await switcher.select('default')
+  assert.deepEqual(entry.fiber.config, { fetchProvider: 'http' })
 })
 
 test('switcher never contests the slot while another subscription plugin manages it', async () => {

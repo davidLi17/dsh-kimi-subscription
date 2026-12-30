@@ -275,6 +275,7 @@ test('DSH validates the metadata of every Kimi subscription model', async t => {
     ['k3.1-pro-highspeed', ['low', 'high', 'max']],
     ['k3', ['low', 'high', 'max']],
     ['k3-256k', ['low', 'high', 'max']],
+    ...process.env.DSH_KIMI_TEST_HOST === 'dsh-0.4.1' ? [['k3.2-flash', ['low', 'high', 'max']]] : [],
     ['kimi-for-coding', ['low', 'high', 'max']],
     ['kimi-for-coding-highspeed', undefined],
   ])
@@ -392,7 +393,7 @@ test('the adapter supplies the host image limits for a screenshot', () => {
   const screenshot = { width: 726, height: 1286, mediaType: 'image/png', bytes: 1024 * 1024 }
   const target = adapter.imageRequestTarget(PROVIDER, 'k3.1-pro', screenshot)
   // 0.2.3 reserves 1/20 of the 20 MiB request budget including base64 overhead.
-  const limits = process.env.DSH_KIMI_TEST_HOST === 'dsh-0.2.3'
+  const limits = ['dsh-0.2.3', 'dsh-0.4.1'].includes(process.env.DSH_KIMI_TEST_HOST)
     ? { maxImageBytes: 768 * 1024, imageTargetBytes: 768 * 1024 }
     : { maxBytes: 1024 * 1024 }
   assert.deepEqual(target, { width: 726, height: 1286, ...limits })

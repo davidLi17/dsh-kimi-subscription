@@ -2,9 +2,19 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { apply as applyRetry } from '@deepseek-ai/dsh-llm-retry'
-import { Session } from '@deepseek-ai/dsh-session'
+import * as sessionApi from '@deepseek-ai/dsh-session'
 
 import { apply, PROVIDER } from '../src/index.js'
+
+const developmentHost = process.env.DSH_KIMI_TEST_HOST === 'dsh-0.4.1'
+const { Session } = developmentHost ? await import('@deepseek-ai/dsh-session-store') : sessionApi
+const { ArraySessionData } = developmentHost ? await import('@deepseek-ai/dsh-session-data') : {}
+
+function detachedSession(id) {
+  if (!developmentHost) return Session.create(id)
+  const log = sessionApi.checkSessionLog(id, undefined, undefined, undefined, 'snapshot')
+  return Session.fromData(new ArraySessionData(log), { mode: 'create' })
+}
 
 const RETRYABLE_CODES = Object.freeze([
   'EMPTY_RESPONSE', 'RATE_LIMIT', 'SERVER', 'TIMEOUT', 'TRANSPORT', 'AUTH',
@@ -38,7 +48,7 @@ function pluginPolicy(t) {
 
 function retryHarness(t, policy) {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const session = Session.create('offline-kimi-retry-test')
+  const session = detachedSession('offline-kimi-retry-test')
   const controller = new AbortController()
   const projections = new Map()
   // Replay the executor's own reducer over real, validated Session events.
@@ -56,7 +66,7 @@ function retryHarness(t, policy) {
   applyRetry({
     // DSH 0.2.2 reads state through the handle register returns and checks
     // that its own fiber is live; DSH 0.2.1 asks sessionProjections by key.
-    fiber: { uid: 1 },
+    fiber: { uid: 1, isLive: true, signal: new AbortController().signal, task: run => run() },
     sessionProjections: {
       register(projection) {
         projections.set(projection.key, projection)
@@ -65,14 +75,14 @@ function retryHarness(t, policy) {
       stateOf,
     },
     on(event, callback) {
-      assert.equal(event, 'agent/request-error')
+      assert.equal(event, developmentHost ? 'agent/request-finish' : 'agent/request-error')
       listener = callback
       return () => {}
     },
     effect(register) { dispose = register() },
     logger: { warn() { assert.fail('normal retries must not swallow recovery errors') } },
   }, {}, { random: () => 0.5 })
-  t.after(async () => { await dispose() })
+  t.after(async () => { await dispose?.() })
   return {
     session,
     controller,
@@ -86,8 +96,9 @@ function retryHarness(t, policy) {
         agent: { session },
         turn: 1,
         step: 1,
-        provider: PROVIDER,
-        failure,
+        ...developmentHost
+          ? { config: { provider: PROVIDER }, reason: { kind: 'error', failure } }
+          : { provider: PROVIDER, failure },
         retryPolicy: policy,
         signal: controller.signal,
       }, next)

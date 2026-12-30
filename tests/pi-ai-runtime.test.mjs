@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { kimiCodingProvider } from '@earendil-works/pi-ai/providers/kimi-coding'
 
 import { DISPLAY_NAME, PROVIDER } from '../src/constants.js'
 import {
@@ -46,8 +47,7 @@ test('kimi-for-coding carries K2.8 Preview metadata', () => {
   assert.deepEqual(model.thinkingLevelMap, LOW_HIGH_MAX)
 })
 
-// https://www.kimi.com/code/docs/kimi-code/models.html lists these six IDs,
-// in this order, with these model versions and context windows. The Open
+// pi-ai 1.12 also includes K3.2 Flash alongside the six older IDs. The Open
 // Platform's IDs (`kimi-k3.1-pro`, `kimi-k2.7-code-highspeed`, ...) are not
 // Kimi Code's: Kimi Code serves an ID outside its table with K2.8 Preview
 // without thinking.
@@ -58,6 +58,7 @@ test('the model list follows Kimi Code model documentation', () => {
     ['k3.1-pro-highspeed', 'Kimi K3.1 Pro Highspeed', 1048576],
     ['k3', 'Kimi K3', 1048576],
     ['k3-256k', 'Kimi K3-256K', 262144],
+    ...process.env.DSH_KIMI_TEST_HOST === 'dsh-0.4.1' ? [['k3.2-flash', 'Kimi K3.2 Flash', 1048576]] : [],
     ['kimi-for-coding', 'Kimi K2.8 Preview', 1048576],
     ['kimi-for-coding-highspeed', 'Kimi K2.7 Code Highspeed', 262144],
   ])
@@ -119,7 +120,8 @@ test('K3.1 Pro and K3.1 Pro Highspeed follow Kimi Code model documentation', () 
     assert.equal(model.contextWindow, 1048576)
     assert.deepEqual(model.thinkingLevelMap, LOW_HIGH_MAX)
     assert.equal(model.reasoning, true)
-    assert.deepEqual(model.cost, { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 })
+    const native = kimiCodingProvider().getModels().find(entry => entry.id === id)
+    assert.deepEqual(model.cost, native?.cost ?? { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 })
     // The wire protocol, endpoint, and limits are k3's.
     assert.equal(model.api, k3.api)
     assert.equal(model.baseUrl, k3.baseUrl)
